@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace MODDEV.CREditSystem
+namespace MODDEV
 {
     internal static class HipShapeAdjustment
     {

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-namespace MODDEV.CREditSystem
+namespace MODDEV
 {
     internal static class PelvisContourPose
     {
@@ -76,29 +76,46 @@ namespace MODDEV.CREditSystem
         private Transform bone;
         private Vector3 basePosition;
         private Quaternion baseRotation;
-        private Vector3 baseScale;
+        private float baseVerticalScale;
         private Vector3 appliedPosition;
         private Quaternion appliedRotation;
-        private Vector3 appliedScale;
+        private float appliedVerticalScale;
+
+        internal static Transform FindVerifiedPelvis(TBody body)
+        {
+            if (body.goSlot == null || body.goSlot.Count == 0 || body.goSlot[0] == null ||
+                !string.Equals(body.goSlot[0].m_strModelFileName, "crc_body001.model", System.StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            var pelvis = body.GetBone("PelvisScale");
+            var left = body.GetBone(JointSpacingSettings.LeftBone);
+            var right = body.GetBone(JointSpacingSettings.RightBone);
+            var hipLeft = body.GetBone("Hip_L");
+            var hipRight = body.GetBone("Hip_R");
+            return pelvis != null && left != null && right != null && pelvis.parent != null &&
+                pelvis.parent == left.parent && pelvis.parent == right.parent &&
+                hipLeft != null && hipRight != null && hipLeft.parent == pelvis && hipRight.parent == pelvis
+                ? pelvis : null;
+        }
 
         internal void Apply(Transform target, Transform character, int[] values)
         {
             bone = target;
             basePosition = bone.localPosition;
             baseRotation = bone.localRotation;
-            baseScale = bone.localScale;
+            var scale = bone.localScale;
+            baseVerticalScale = scale.x;
 
             var offset = new Vector3(0f, values[PelvisContourPose.Lift] / 1000f,
                 -values[PelvisContourPose.Projection] / 1000f);
             bone.localPosition = basePosition + bone.parent.InverseTransformVector(character.TransformVector(offset));
             bone.rotation = Quaternion.AngleAxis(values[PelvisContourPose.Tilt], character.right) * bone.rotation;
-            var scale = baseScale;
             scale.x *= 1f + values[PelvisContourPose.Height] / 100f;
             bone.localScale = scale;
 
             appliedPosition = bone.localPosition;
             appliedRotation = bone.localRotation;
-            appliedScale = bone.localScale;
+            appliedVerticalScale = bone.localScale.x;
         }
 
         internal void Restore()
@@ -110,8 +127,12 @@ namespace MODDEV.CREditSystem
                     bone.localPosition = basePosition;
                 if (bone.localRotation.Equals(appliedRotation))
                     bone.localRotation = baseRotation;
-                if (bone.localScale.Equals(appliedScale))
-                    bone.localScale = baseScale;
+                var scale = bone.localScale;
+                if (scale.x.Equals(appliedVerticalScale))
+                {
+                    scale.x = baseVerticalScale;
+                    bone.localScale = scale;
+                }
             }
             bone = null;
         }

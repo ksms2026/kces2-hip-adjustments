@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Authors>ksms</Authors>
-    <AssemblyName>KSMS.KCES2.BodyAdjustments</AssemblyName>
+    <AssemblyName>KSMS.KCES2.HipAdjustment</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/JointSpacingSettings.cs" Link="JointSpacingSettings.cs" />
     <Compile Include="../Shared/JointSpacingRig.cs" Link="JointSpacingRig.cs" />
+    <Compile Include="../Shared/HipShapeAdjustment.cs" Link="HipShapeAdjustment.cs" />
+    <Compile Include="../Shared/PelvisContourPose.cs" Link="PelvisContourPose.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="0Harmony" HintPath="$(BepInExCoreDir)/0Harmony.dll" Private="false" />

@@ -1,15 +1,15 @@
-# KCES2 Body Adjustments
+# Hip Adjustment for KCES2 and CRC3D3
 
-A BepInEx plugin by **ksms** for the character editor in CR EditSystem (KCES2). The optional CRC3D3 plugin restores hip joint spacing when an exported character is imported.
+A BepInEx mod by **ksms** for adjusting hip joint spacing and glute contour in CR EditSystem (KCES2). The CRC3D3 companion applies the exported body settings to imported characters and preserves them in saves.
 
 ## Downloads and installation
 
 | Target | Plugin | Features |
 | --- | --- | --- |
-| CR EditSystem (KCES2) | `KSMS.KCES2.BodyAdjustments.dll` | Hip joint spacing and glute contour controls |
-| CRC 3D 3 | `KSMS.CRC3D3.HipJointSpacing.dll` | Hip joint spacing on character import and reload |
+| CR EditSystem (KCES2) | `KSMS.KCES2.HipAdjustment.dll` | Edit hip joint spacing and glute contour |
+| CRC 3D 3 | `KSMS.CRC3D3.HipAdjustment.dll` | Apply and preserve the imported hip and glute settings |
 
-Use your own game installation with BepInEx 5 for the Windows Unity Mono build. Put the DLL for your game in that game's `BepInEx/plugins` directory. The KSMS binaries use the same plugin IDs as the earlier MODDEV body-adjustment builds. Keep a single copy of each plugin ID in a game installation.
+Use your own game installation with BepInEx 5 for the Windows Unity Mono build. Put the DLL for your game in that game's `BepInEx/plugins` directory. If updating from an earlier KSMS or MODDEV release, remove the old DLL for that game from the plugins folder. The renamed DLLs retain the existing plugin IDs and configuration.
 
 ## KCES2 controls
 
@@ -24,7 +24,11 @@ Press **F8** in the character editor to open or close the panel. If F8 conflicts
 
 `Reset` restores the selected control. Width, Depth, Tilt, Lift, Projection, and Stretch are enabled for the verified `crc_body001.model` body and matching bone hierarchy. Size is available on bodies that provide the game's `hipsize` morph.
 
-Save through the game's preset panel. Loading a full or body preset restores the adjustments. Loading a clothing preset keeps the current adjustments. Older presets with the same hip joint and glute settings remain readable. The optional CRC3D3 plugin applies the hip joint spacing only. The additional glute offsets are applied in KCES2.
+Save through the game's preset panel. Loading a full or body preset restores the adjustments. Loading a clothing preset keeps the current adjustments. Older presets with the same hip joint and glute settings remain readable.
+
+## CRC3D3 import
+
+Use the standard KCES2 character export and CRC3D3 import. CRC3D3 reads Width and Depth from the game's native body properties. The companion reads Hip Joint Spacing, the Size offset, Tilt, Lift, Projection, and Stretch from the preset metadata and writes them back when CRC3D3 saves the character. The same body model and morph requirements apply in CRC3D3. Use KCES2 to edit the controls.
 
 ## Build from source
 

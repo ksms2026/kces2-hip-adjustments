@@ -14,7 +14,7 @@ using UnityEngine.UI;
 
 namespace MODDEV.CREditSystem
 {
-    [BepInPlugin(PluginId, "KCES2 Joint Spacing", "0.8.1")]
+    [BepInPlugin(PluginId, "KCES2 Hip Adjustment", "0.8.2")]
     [BepInProcess("CR EditSystem.exe")]
     public sealed class HipJointSpacing : BaseUnityPlugin
     {
@@ -409,18 +409,7 @@ namespace MODDEV.CREditSystem
 
         private Transform FindVerifiedPelvis()
         {
-            if (!string.Equals(body.goSlot[0].m_strModelFileName, "crc_body001.model", StringComparison.OrdinalIgnoreCase)
-                || editor.EditMaidManager?.maid != character)
-                return null;
-            var pelvis = body.GetBone("PelvisScale");
-            var left = body.GetBone(JointSpacingSettings.LeftBone);
-            var right = body.GetBone(JointSpacingSettings.RightBone);
-            var hipLeft = body.GetBone("Hip_L");
-            var hipRight = body.GetBone("Hip_R");
-            return pelvis != null && left != null && right != null && pelvis.parent != null &&
-                pelvis.parent == left.parent && pelvis.parent == right.parent &&
-                hipLeft != null && hipRight != null && hipLeft.parent == pelvis && hipRight.parent == pelvis
-                ? pelvis : null;
+            return editor.EditMaidManager?.maid == character ? PelvisContourRig.FindVerifiedPelvis(body) : null;
         }
 
         private bool IsNativePelvisAxis() => selected == PelvisWidth || selected == PelvisDepth;
