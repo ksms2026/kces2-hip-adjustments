@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Authors>ksms</Authors>
+    <AssemblyName>KSMS.CRC3D3.HipJointSpacing</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/JointSpacingSettings.cs" Link="JointSpacingSettings.cs" />
+    <Compile Include="../Shared/JointSpacingRig.cs" Link="JointSpacingRig.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(BepInExCoreDir)/0Harmony.dll" Private="false" />
+    <Reference Include="MessagePack" HintPath="$(ManagedDir)/MessagePack.dll" Private="false" />
+    <Reference Include="WfSystem.Serialization" HintPath="$(ManagedDir)/WfSystem.Serialization.dll" Private="false" />
+  </ItemGroup>
+</Project>

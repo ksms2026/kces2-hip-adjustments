@@ -1,0 +1,6 @@
+/dist/
+**/bin/
+**/obj/
+*.dll
+*.pdb
+*.log
