@@ -44,3 +44,7 @@ dotnet build projects/CRC3D3/CRC3D3.csproj -c Release --no-restore `
 ```
 
 Output DLLs are under each project's `bin/Release/netstandard2.1` directory. Build references stay in your installation and are not copied to the output. Distribution builds omit debug symbols and remap source paths.
+
+## License
+
+The plugin source and binaries are available under the [MIT License](LICENSE).
