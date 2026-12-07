@@ -2,14 +2,18 @@
 
 A BepInEx mod by **ksms** for adjusting hip joint spacing and glute contour in CR EditSystem (KCES2). The CRC3D3 companion applies the exported body settings to imported characters and preserves them in saves.
 
-## Downloads and installation
+## Download and install
 
-| Target | Plugin | Features |
-| --- | --- | --- |
-| CR EditSystem (KCES2) | `KSMS.KCES2.HipAdjustment.dll` | Edit hip joint spacing and glute contour |
-| CRC 3D 3 | `KSMS.CRC3D3.HipAdjustment.dll` | Apply and preserve the imported hip and glute settings |
+**[Download Hip Adjustment v0.8.3 (ZIP)](https://github.com/ksms2026/kces2-hip-adjustments/releases/download/v0.8.3/KSMS.HipAdjustment-v0.8.3.zip)**
 
-Use your own game installation with BepInEx 5 for the Windows Unity Mono build. Put the DLL for your game in that game's `BepInEx/plugins` directory. If updating from an earlier KSMS or MODDEV release, remove the old DLL for that game from the plugins folder. The renamed DLLs retain the existing plugin IDs and configuration.
+With BepInEx 5 already working in your game, unzip the download and copy the matching DLL into that game's `BepInEx/plugins/` folder.
+
+| Game | DLL to copy |
+| --- | --- |
+| CR EditSystem (KCES2) | `KSMS.KCES2.HipAdjustment.dll` |
+| CRC 3D 3 | `KSMS.CRC3D3.HipAdjustment.dll` |
+
+If you use both games, put each DLL in its own game's folder. When updating, replace the previous version and keep one copy of this mod per game.
 
 ## KCES2 controls
 
