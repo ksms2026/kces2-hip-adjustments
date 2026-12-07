@@ -11,6 +11,8 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="0Harmony" HintPath="$(BepInExCoreDir)/0Harmony.dll" Private="false" />
+    <Reference Include="MessagePack" HintPath="$(ManagedDir)/MessagePack.dll" Private="false" />
+    <Reference Include="WfSystem.Serialization" HintPath="$(ManagedDir)/WfSystem.Serialization.dll" Private="false" />
     <Reference Include="UnityEngine.UI" HintPath="$(ManagedDir)/UnityEngine.UI.dll" Private="false" />
     <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(ManagedDir)/UnityEngine.InputLegacyModule.dll" Private="false" />
     <Reference Include="UnityEngine.UIModule" HintPath="$(ManagedDir)/UnityEngine.UIModule.dll" Private="false" />

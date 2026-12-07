@@ -30,6 +30,8 @@ Save through the game's preset panel. Loading a full or body preset restores the
 
 Use the standard KCES2 character export and CRC3D3 import. CRC3D3 reads Width and Depth from the game's native body properties. The companion reads Hip Joint Spacing, the Size offset, Tilt, Lift, Projection, and Stretch from the preset metadata and writes them back when CRC3D3 saves the character. The same body model and morph requirements apply in CRC3D3. Use KCES2 to edit the controls.
 
+When opening KCES2 from CRC3D3, use KCES2 plugin v0.8.3 or later. It restores the saved settings from the character preset passed to the editor at startup.
+
 ## Build from source
 
 Use the .NET 10 SDK and the managed reference DLLs from your own game and BepInEx installations. The paths below are examples to replace. Run PowerShell from the repository root.

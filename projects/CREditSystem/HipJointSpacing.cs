@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using BepInEx;
@@ -8,13 +9,15 @@ using BepInEx.Logging;
 using HarmonyLib;
 using KCES2;
 using MaidEdit;
+using MessagePack;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using WfSystem.Serialization;
 
 namespace MODDEV.CREditSystem
 {
-    [BepInPlugin(PluginId, "KCES2 Hip Adjustment", "0.8.2")]
+    [BepInPlugin(PluginId, "KCES2 Hip Adjustment", "0.8.3")]
     [BepInProcess("CR EditSystem.exe")]
     public sealed class HipJointSpacing : BaseUnityPlugin
     {
@@ -39,6 +42,9 @@ namespace MODDEV.CREditSystem
             harmony.Patch(
                 AccessTools.DeclaredMethod(typeof(PresetPanel), "CreateButton"),
                 transpiler: new HarmonyMethod(typeof(HipJointSpacing), nameof(LoadLegacyPresetMetadata)));
+            harmony.Patch(
+                AccessTools.DeclaredMethod(typeof(ImportCM), nameof(ImportCM.ImportBridgeGP03)),
+                transpiler: new HarmonyMethod(typeof(HipJointSpacing), nameof(RestoreBridgeAdjustments)));
             harmony.Patch(
                 AccessTools.DeclaredMethod(typeof(TBody), nameof(TBody.VertexMorph_FromProcItem)),
                 prefix: new HarmonyMethod(typeof(HipJointSpacing), nameof(ApplyHipShapeOffset)));
@@ -105,6 +111,72 @@ namespace MODDEV.CREditSystem
         private static IMaidPreset LoadPresetWithMetadata(string path, bool loadCoreOnly) =>
             MaidPresetManager.LoadPresetFile(path, loadCoreOnly: false);
 
+        private static IEnumerable<CodeInstruction> RestoreBridgeAdjustments(IEnumerable<CodeInstruction> instructions)
+        {
+            var load = typeof(MaidPreset).GetMethod(nameof(MaidPreset.LoadPreset),
+                new[] { typeof(byte[]), typeof(bool) });
+            var apply = typeof(Maid).GetMethod(nameof(Maid.ApplyPreset),
+                new[] { typeof(IMaidPresetCore), typeof(MaidPreset.ApplyTargetType), typeof(bool) });
+            const BindingFlags helperFlags = BindingFlags.NonPublic | BindingFlags.Static;
+            var loadBridge = typeof(HipJointSpacing).GetMethod(nameof(LoadBridgePreset), helperFlags);
+            var applyBridge = typeof(HipJointSpacing).GetMethod(nameof(ApplyBridgePreset), helperFlags);
+            foreach (var instruction in instructions)
+            {
+                if (instruction.opcode == OpCodes.Call && Equals(instruction.operand, load))
+                    instruction.operand = loadBridge;
+                else if ((instruction.opcode == OpCodes.Call || instruction.opcode == OpCodes.Callvirt) &&
+                    Equals(instruction.operand, apply))
+                {
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = applyBridge;
+                }
+                yield return instruction;
+            }
+        }
+
+        private static MaidPreset LoadBridgePreset(byte[] binary, bool loadCoreOnly)
+        {
+            var directory = VirtualDirectory.Deserialize(binary);
+            var preset = MaidPreset.LoadPreset(directory, loadCoreOnly: false);
+            if (preset == null || !directory.FileExists("metadata"))
+                return preset;
+
+            // CRC3D3 and KCES2 use compatible dictionaries but different virtual filenames.
+            try
+            {
+                var metadata = MessagePackSerializer.Deserialize<MaidPreset.MaidPresetMeta>(
+                    directory.GetFile("metadata").ReadAllBytes(), MessagePackOption.PrivateLz4BlockArray)?.metaData;
+                if (metadata != null)
+                {
+                    var target = preset.presetMeta.metaData ??= new Dictionary<string, string>();
+                    CopyBridgeSetting(metadata, target, JointSpacingSettings.Key);
+                    CopyBridgeSetting(metadata, target, HipShapeAdjustment.MetadataKey);
+                    foreach (var control in PelvisContourPose.Controls)
+                        CopyBridgeSetting(metadata, target, control.Key);
+                }
+            }
+            catch (MessagePackSerializationException)
+            {
+                preview.LogBridgeMetadataFailure();
+            }
+            return preset;
+        }
+
+        private static void CopyBridgeSetting(IReadOnlyDictionary<string, string> source,
+            IDictionary<string, string> target, string key)
+        {
+            if (!target.ContainsKey(key) && source.TryGetValue(key, out string value))
+                target[key] = value;
+        }
+
+        private static void ApplyBridgePreset(Maid maid, IMaidPresetCore preset, MaidPreset.ApplyTargetType type,
+            bool exceptBodyReload)
+        {
+            maid.ApplyPreset(preset, type, exceptBodyReload);
+            if (type != MaidPreset.ApplyTargetType.Wear && preset is IMaidPreset completePreset)
+                RestorePresetValues(maid, completePreset.presetMeta?.metaData);
+        }
+
         private static void ApplyHipShapeOffset(TBody __instance, string tag, ref float f)
         {
             if (string.Equals(tag, HipShapeAdjustment.MorphName, StringComparison.OrdinalIgnoreCase))
@@ -139,7 +211,6 @@ namespace MODDEV.CREditSystem
             int spacing = JointSpacingSettings.Read(metadata);
             int hipShape = HipShapeAdjustment.Read(metadata);
             int[] contourPose = PelvisContourPose.Read(metadata);
-
             return success =>
             {
                 if (success)
@@ -147,6 +218,10 @@ namespace MODDEV.CREditSystem
                 completed?.Invoke(success);
             };
         }
+
+        private static void RestorePresetValues(Maid maid, IReadOnlyDictionary<string, string> metadata) =>
+            preview.ApplyPresetValues(maid, JointSpacingSettings.Read(metadata), HipShapeAdjustment.Read(metadata),
+                PelvisContourPose.Read(metadata));
     }
 
     internal sealed class HipJointSpacingPreview
@@ -185,6 +260,8 @@ namespace MODDEV.CREditSystem
             this.log = log;
             this.toggleKey = toggleKey;
         }
+
+        internal void LogBridgeMetadataFailure() => log.LogWarning("Could not read CRC3D3 hip adjustment metadata.");
 
         internal void UpdateEditor(SceneKCES2EditManager nextEditor)
         {
