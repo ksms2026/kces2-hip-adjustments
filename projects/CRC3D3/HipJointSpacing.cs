@@ -10,7 +10,7 @@ using WfSystem.Serialization;
 
 namespace MODDEV.CRC3D3
 {
-    [BepInPlugin(PluginId, "CRC3D3 Hip Adjustment", "0.5.0")]
+    [BepInPlugin(PluginId, "CRC3D3 Hip Adjustment", "0.8.6")]
     [BepInProcess("CRC 3D 3.exe")]
     public sealed class HipJointSpacing : BaseUnityPlugin
     {

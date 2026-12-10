@@ -4,7 +4,7 @@ A BepInEx mod by **ksms** for adjusting hip joint spacing and glute contour in C
 
 ## Download and install
 
-**[Download Hip Adjustment v0.8.3 (ZIP)](https://github.com/ksms2026/kces2-hip-adjustments/releases/download/v0.8.3/KSMS.HipAdjustment-v0.8.3.zip)**
+**[Download Hip Adjustment v0.8.6 (ZIP)](https://github.com/ksms2026/kces2-hip-adjustments/releases/download/v0.8.6/KSMS.HipAdjustment-v0.8.6.zip)**
 
 With BepInEx 5 already working in your game, unzip the download and copy the matching DLL into that game's `BepInEx/plugins/` folder.
 
@@ -18,6 +18,8 @@ If you use both games, put each DLL in its own game's folder. When updating, rep
 ## KCES2 controls
 
 Press **F8** in the character editor to open or close the panel. If F8 conflicts with another mod, set `ToggleKey` under `[Controls]` in `BepInEx/config/moddev.kces2.hipjointspacing.cfg` after the first launch.
+
+Drag the **KCES2 Hip Adjustment** title bar to move the panel. Drag the sliders to adjust values. The toggle key only controls whether the panel is visible.
 
 | Tab | Controls |
 | --- | --- |

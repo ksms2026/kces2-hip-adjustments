@@ -17,11 +17,12 @@ using WfSystem.Serialization;
 
 namespace MODDEV.CREditSystem
 {
-    [BepInPlugin(PluginId, "KCES2 Hip Adjustment", "0.8.3")]
+    [BepInPlugin(PluginId, PluginName, "0.8.6")]
     [BepInProcess("CR EditSystem.exe")]
     public sealed class HipJointSpacing : BaseUnityPlugin
     {
         private const string PluginId = "moddev.kces2.hipjointspacing";
+        internal const string PluginName = "KCES2 Hip Adjustment";
         private static HipJointSpacingPreview preview;
 
         private void Awake()
@@ -226,6 +227,7 @@ namespace MODDEV.CREditSystem
 
     internal sealed class HipJointSpacingPreview
     {
+        private const float HeaderHeight = 24f;
         private const int HipSpacing = 0;
         private const int HipShape = 1;
         private const int PelvisWidth = 2;
@@ -248,8 +250,6 @@ namespace MODDEV.CREditSystem
         private GameObject[] contourModes;
         private RectTransform backgroundRect;
         private RectTransform sliderRect;
-        private RectTransform decreaseRect;
-        private RectTransform increaseRect;
         private RectTransform resetRect;
         private int selected;
         private bool refreshingControls;
@@ -266,7 +266,7 @@ namespace MODDEV.CREditSystem
         internal void UpdateEditor(SceneKCES2EditManager nextEditor)
         {
             Bind(nextEditor);
-            if (CanShowPanel() && Input.GetKeyDown(toggleKey.Value))
+            if (CanShowPanel() && toggleKey.Value != KeyCode.None && Input.GetKeyDown(toggleKey.Value))
                 panelRequested = !panelRequested;
             UpdatePanelVisibility();
         }
@@ -502,11 +502,9 @@ namespace MODDEV.CREditSystem
             foreach (var mode in contourModes)
                 mode.SetActive(contour);
             label.rectTransform.anchoredPosition = new Vector2(0f, contour ? -61f : -38f);
-            backgroundRect.sizeDelta = new Vector2(448f, contour ? 103f : 78f);
+            backgroundRect.sizeDelta = new Vector2(448f, HeaderHeight + (contour ? 103f : 78f));
             float sliderY = contour ? -86f : -61f;
             SetVerticalPosition(sliderRect, sliderY);
-            SetVerticalPosition(decreaseRect, sliderY);
-            SetVerticalPosition(increaseRect, sliderY);
             SetVerticalPosition(resetRect, sliderY);
             UpdateControls();
         }
@@ -525,11 +523,17 @@ namespace MODDEV.CREditSystem
 
             var background = new GameObject("Panel", typeof(RectTransform), typeof(Image));
             background.GetComponent<Image>().color = new Color(0.10f, 0.16f, 0.18f, 0.92f);
-            Place(background, panel, new Vector2(0f, -45f), new Vector2(448f, 78f));
+            Place(background, panel, new Vector2(0f, -6f), new Vector2(448f, HeaderHeight + 78f));
             backgroundRect = (RectTransform)background.transform;
+            backgroundRect.pivot = new Vector2(0.5f, 1f);
             panelFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            CreateButton("Hip Joints", -59f, -16f, 112f, background, () => SelectControl(HipSpacing));
-            CreateButton("Glutes", 59f, -16f, 112f, background, () => SelectControl(HipShape));
+
+            var handle = DraggablePanel.CreateHandle(backgroundRect, panelFont, HipJointSpacing.PluginName);
+            Place(handle, background, new Vector2(0f, -12f), new Vector2(428f, 18f));
+            var controls = new GameObject("Controls", typeof(RectTransform));
+            Place(controls, background, new Vector2(0f, -HeaderHeight), new Vector2(448f, 0f));
+            CreateButton("Hip Joints", -59f, -16f, 112f, controls, () => SelectControl(HipSpacing));
+            CreateButton("Glutes", 59f, -16f, 112f, controls, () => SelectControl(HipShape));
 
             var heading = new GameObject("Heading", typeof(RectTransform), typeof(Text));
             label = heading.GetComponent<Text>();
@@ -537,16 +541,16 @@ namespace MODDEV.CREditSystem
             label.alignment = TextAnchor.MiddleCenter;
             label.color = Color.white;
             label.raycastTarget = false;
-            Place(heading, background, new Vector2(0f, -38f), new Vector2(320f, 20f));
+            Place(heading, controls, new Vector2(0f, -38f), new Vector2(320f, 20f));
 
             contourModes = new GameObject[3 + PelvisContourPose.Controls.Length];
-            contourModes[0] = CreateButton("Size", -186f, -38f, 60f, background, () => SelectControl(HipShape));
-            contourModes[1] = CreateButton("Width", -124f, -38f, 60f, background, () => SelectControl(PelvisWidth));
-            contourModes[2] = CreateButton("Depth", -62f, -38f, 60f, background, () => SelectControl(PelvisDepth));
+            contourModes[0] = CreateButton("Size", -186f, -38f, 60f, controls, () => SelectControl(HipShape));
+            contourModes[1] = CreateButton("Width", -124f, -38f, 60f, controls, () => SelectControl(PelvisWidth));
+            contourModes[2] = CreateButton("Depth", -62f, -38f, 60f, controls, () => SelectControl(PelvisDepth));
             for (int i = 0; i < PelvisContourPose.Controls.Length; i++)
             {
                 int controlIndex = FirstContourPose + i;
-                contourModes[3 + i] = CreateButton(PelvisContourPose.Controls[i].Label, 62f * i, -38f, 60f, background,
+                contourModes[3 + i] = CreateButton(PelvisContourPose.Controls[i].Label, 62f * i, -38f, 60f, controls,
                     () => SelectControl(controlIndex));
             }
 
@@ -582,24 +586,17 @@ namespace MODDEV.CREditSystem
                     UpdateLabel();
                 }
             });
-            Place(sliderObject, background, new Vector2(-28f, -61f), new Vector2(240f, 20f));
+            Place(sliderObject, controls, new Vector2(-44f, -61f), new Vector2(324f, 20f));
             sliderRect = (RectTransform)sliderObject.transform;
-            decreaseRect = (RectTransform)CreateButton("−", -170f, -61f, 28f, background, () => Nudge(-1)).transform;
-            increaseRect = (RectTransform)CreateButton("+", 114f, -61f, 28f, background, () => Nudge(1)).transform;
+            SliderDragInput.Attach(slider, value => slider.value = value);
 
-            var reset = CreateButton("Reset", 175f, -61f, 64f, background, () =>
+            var reset = CreateButton("Reset", 175f, -61f, 64f, controls, () =>
             {
                 if (slider.interactable)
                     slider.value = IsNativePelvisAxis() ? PelvisProp().def : 0f;
             });
             resetRect = (RectTransform)reset.transform;
             SelectControl(selected);
-        }
-
-        private void Nudge(int delta)
-        {
-            if (slider.interactable)
-                slider.value += delta;
         }
 
         private GameObject CreateButton(string text, float x, float y, float width, GameObject background,

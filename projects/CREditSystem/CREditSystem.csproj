@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/JointSpacingSettings.cs" Link="JointSpacingSettings.cs" />
+    <Compile Include="../Shared/DraggablePanel.cs" Link="DraggablePanel.cs" />
+    <Compile Include="../Shared/SliderDragInput.cs" Link="SliderDragInput.cs" />
     <Compile Include="../Shared/JointSpacingRig.cs" Link="JointSpacingRig.cs" />
     <Compile Include="../Shared/HipShapeAdjustment.cs" Link="HipShapeAdjustment.cs" />
     <Compile Include="../Shared/PelvisContourPose.cs" Link="PelvisContourPose.cs" />
